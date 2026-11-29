@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sizer/sizer.dart';
+import 'package:food_delivery_app/services/image_storage_service.dart';
 
 class DealManageScreen extends StatefulWidget {
   const DealManageScreen({super.key});
@@ -176,9 +176,7 @@ class DealCard extends StatelessWidget {
 
       if (imageUrl.isNotEmpty) {
         try {
-          final imageReference = FirebaseStorage.instance.refFromURL(imageUrl);
-
-          await imageReference.delete();
+          await ImageStorageService.deleteByUrl(imageUrl);
         } catch (e) {
           debugPrint('Could not delete deal image: $e');
         }
@@ -638,13 +636,10 @@ class _EditDealDialogState extends State<EditDealDialog> {
       // ------------------------------------------------------
 
       if (selectedImage != null) {
-        final storageReference = FirebaseStorage.instance.ref().child(
-          'deal_images/${widget.dealId}.jpg',
+        updatedImageUrl = await ImageStorageService.uploadDealImageForDeal(
+          selectedImage!,
+          widget.dealId,
         );
-
-        await storageReference.putFile(selectedImage!);
-
-        updatedImageUrl = await storageReference.getDownloadURL();
       }
 
       // ------------------------------------------------------
@@ -686,6 +681,14 @@ class _EditDealDialogState extends State<EditDealDialog> {
 
             'updatedAt': FieldValue.serverTimestamp(),
           });
+
+      if (updatedImageUrl != widget.imageUrl) {
+        try {
+          await ImageStorageService.deleteByUrl(widget.imageUrl);
+        } catch (e) {
+          debugPrint('Old deal image cleanup failed: $e');
+        }
+      }
 
       if (!mounted) return;
 

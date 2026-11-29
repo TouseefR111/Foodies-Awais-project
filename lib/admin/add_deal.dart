@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'package:firebase_storage/firebase_storage.dart';
-
 import 'package:image_picker/image_picker.dart';
 import 'package:sizer/sizer.dart';
+import 'package:food_delivery_app/services/image_storage_service.dart';
 import 'dart:io';
 
 class AddDeal extends StatefulWidget {
@@ -155,16 +154,7 @@ class _AddDealState extends State<AddDeal> {
       throw Exception("Please select a deal image.");
     }
 
-    final String fileName = "deal_${DateTime.now().millisecondsSinceEpoch}.jpg";
-
-    final Reference storageReference = FirebaseStorage.instance
-        .ref()
-        .child("deal_images")
-        .child(fileName);
-
-    await storageReference.putFile(selectedImage!);
-
-    return await storageReference.getDownloadURL();
+    return ImageStorageService.uploadDealImage(selectedImage!);
   }
 
   // ------------------------------------------------------------

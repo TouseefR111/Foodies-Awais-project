@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:sizer/sizer.dart';
+import 'package:food_delivery_app/services/image_storage_service.dart';
 
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
@@ -129,6 +133,11 @@ class ProductCard extends StatelessWidget {
             .collection('categoryList')
             .doc(productId)
             .delete();
+        try {
+          await ImageStorageService.deleteByUrl(imageUrl);
+        } catch (e) {
+          debugPrint('Product image cleanup failed: $e');
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Product deleted successfully'),
@@ -159,75 +168,134 @@ class ProductCard extends StatelessWidget {
     final TextEditingController categoryFoodController = TextEditingController(
       text: categoryFood,
     );
+    File? selectedImage;
+    bool isUpdating = false;
 
     showDialog(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          title: const Text('Edit Product'),
-          content: SingleChildScrollView(
-            child: Column(
-              children: [
-                TextField(
-                  controller: itemNameController,
-                  decoration: const InputDecoration(labelText: 'Item Name'),
-                ),
-                TextField(
-                  controller: itemPriceController,
-                  decoration: const InputDecoration(labelText: 'Item Price'),
-                  keyboardType: TextInputType.number,
-                ),
-                TextField(
-                  controller: itemDetailController,
-                  decoration: const InputDecoration(labelText: 'Item Detail'),
-                ),
-                TextField(
-                  controller: categoryFoodController,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Cancel'),
-            ),
-            TextButton(
-              onPressed: () async {
-                try {
-                  await FirebaseFirestore.instance
-                      .collection('categoryList')
-                      .doc(productId)
-                      .update({
-                        'itemName': itemNameController.text,
-                        'itemPrice': itemPriceController.text,
-                        'itemDetail': itemDetailController.text,
-                        'categoryFood': categoryFoodController.text,
-                        'updatedAt': FieldValue.serverTimestamp(),
-                      });
-                  Navigator.of(ctx).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Product updated successfully'),
-                      backgroundColor: Colors.green,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) {
+          return AlertDialog(
+            title: const Text('Edit Product'),
+            content: SingleChildScrollView(
+              child: Column(
+                children: [
+                  if (selectedImage != null)
+                    Image.file(
+                      selectedImage!,
+                      height: 140,
+                      fit: BoxFit.cover,
+                    )
+                  else
+                    Image.network(
+                      imageUrl,
+                      height: 140,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) => const Icon(
+                        Icons.image_not_supported,
+                        size: 48,
+                      ),
                     ),
-                  );
-                } catch (e) {
-                  Navigator.of(ctx).pop();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text('Failed to update product: $e'),
-                      backgroundColor: Colors.red,
-                    ),
-                  );
-                }
-              },
-              child: const Text('Update', style: TextStyle(color: Colors.blue)),
+                  TextButton.icon(
+                    onPressed: isUpdating
+                        ? null
+                        : () async {
+                            final image = await ImagePicker().pickImage(
+                              source: ImageSource.gallery,
+                              imageQuality: 85,
+                            );
+                            if (image != null) {
+                              setDialogState(() {
+                                selectedImage = File(image.path);
+                              });
+                            }
+                          },
+                    icon: const Icon(Icons.image),
+                    label: const Text('Change image'),
+                  ),
+                  TextField(
+                    controller: itemNameController,
+                    decoration: const InputDecoration(labelText: 'Item Name'),
+                  ),
+                  TextField(
+                    controller: itemPriceController,
+                    decoration: const InputDecoration(labelText: 'Item Price'),
+                    keyboardType: TextInputType.number,
+                  ),
+                  TextField(
+                    controller: itemDetailController,
+                    decoration: const InputDecoration(labelText: 'Item Detail'),
+                  ),
+                  TextField(
+                    controller: categoryFoodController,
+                    decoration: const InputDecoration(labelText: 'Category'),
+                  ),
+                ],
+              ),
             ),
-          ],
-        );
-      },
+            actions: [
+              TextButton(
+                onPressed: isUpdating ? null : () => Navigator.of(ctx).pop(),
+                child: const Text('Cancel'),
+              ),
+              TextButton(
+                onPressed: isUpdating
+                    ? null
+                    : () async {
+                        setDialogState(() => isUpdating = true);
+                        try {
+                          String updatedImageUrl = imageUrl;
+                          if (selectedImage != null) {
+                            updatedImageUrl = await ImageStorageService
+                                .uploadCategoryImage(selectedImage!);
+                          }
+
+                          await FirebaseFirestore.instance
+                              .collection('categoryList')
+                              .doc(productId)
+                              .update({
+                                'itemName': itemNameController.text,
+                                'itemPrice': itemPriceController.text,
+                                'itemDetail': itemDetailController.text,
+                                'categoryFood': categoryFoodController.text,
+                                'imageUrl': updatedImageUrl,
+                                'updatedAt': FieldValue.serverTimestamp(),
+                              });
+
+                          if (updatedImageUrl != imageUrl) {
+                            try {
+                              await ImageStorageService.deleteByUrl(imageUrl);
+                            } catch (e) {
+                              debugPrint(
+                                'Old product image cleanup failed: $e',
+                              );
+                            }
+                          }
+
+                          if (!ctx.mounted) return;
+                          Navigator.of(ctx).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Product updated successfully'),
+                              backgroundColor: Colors.green,
+                            ),
+                          );
+                        } catch (e) {
+                          if (!ctx.mounted) return;
+                          setDialogState(() => isUpdating = false);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Failed to update product: $e'),
+                            ),
+                          );
+                        }
+                      },
+                child: Text(isUpdating ? 'Saving…' : 'Update'),
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 

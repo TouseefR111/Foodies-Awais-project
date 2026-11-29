@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:random_string/random_string.dart';
 import 'package:sizer/sizer.dart';
+import 'package:food_delivery_app/services/image_storage_service.dart';
 
 class AddProduct extends StatefulWidget {
   const AddProduct({super.key});
@@ -72,22 +72,9 @@ class _AddProductState extends State<AddProduct> {
     });
 
     try {
-      // Firebase Storage Initialization
-      FirebaseStorage storage = FirebaseStorage.instanceFor(
-        bucket: "gs://foodiesapp-6068c.firebasestorage.app",
+      downloadUrl = await ImageStorageService.uploadCategoryImage(
+        selectedImage!,
       );
-      Reference storageRef = storage.ref();
-
-      // Create a unique file reference
-      String fileName = "category_${DateTime.now().millisecondsSinceEpoch}.jpg";
-      Reference fileRef = storageRef.child("category_images/$fileName");
-
-      // Upload the file
-      UploadTask uploadTask = fileRef.putFile(selectedImage!);
-
-      // Wait for upload to complete and fetch the download URL
-      await uploadTask.whenComplete(() {});
-      downloadUrl = await fileRef.getDownloadURL();
       if (kDebugMode) {
         print("File uploaded successfully. URL: $downloadUrl");
       }

@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 // import 'package:food_delivery_app/views/complaints_screen.dart';
 import 'package:food_delivery_app/views/welcome_screen.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sizer/sizer.dart';
+import 'package:food_delivery_app/services/image_storage_service.dart';
 
 import '../controller/shared_pref_helper.dart';
 
@@ -306,19 +306,23 @@ class _ProfileState extends State<Profile> {
     });
 
     try {
-      final Reference storageRef = FirebaseStorage.instance
-          .ref()
-          .child('profile_images')
-          .child('$userId.jpg');
-
-      await storageRef.putFile(imageFile);
-
-      final String downloadUrl = await storageRef.getDownloadURL();
+      final String downloadUrl = await ImageStorageService.uploadProfileImage(
+        imageFile,
+        userId!,
+      );
 
       await FirebaseFirestore.instance.collection('users').doc(userId).set({
         'profileImage': downloadUrl,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+      if (profileImageUrl != null && profileImageUrl != downloadUrl) {
+        try {
+          await ImageStorageService.deleteByUrl(profileImageUrl!);
+        } catch (e) {
+          debugPrint('Old profile image cleanup failed: $e');
+        }
+      }
 
       if (!mounted) return;
 
@@ -802,17 +806,9 @@ class _ProfileState extends State<Profile> {
       // ========================================================
 
       try {
-        final Reference profileImageRef = FirebaseStorage.instance
-            .ref()
-            .child('profile_images')
-            .child('$uid.jpg');
-
-        await profileImageRef.delete();
-      } on FirebaseException catch (e) {
-        // If the image doesn't exist, continue.
-        if (e.code != 'object-not-found') {
-          debugPrint('Profile image deletion failed: ${e.message}');
-        }
+        await ImageStorageService.deleteByUrl(profileImageUrl ?? '');
+      } catch (e) {
+        debugPrint('Profile image deletion failed: $e');
       }
 
       // ========================================================
