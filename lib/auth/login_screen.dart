@@ -212,6 +212,24 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
+      backgroundColor: Colors.transparent,
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        toolbarHeight: 30,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+            );
+          },
+        ),
+      ),
+
       body: Container(
         height: double.infinity,
         width: double.infinity,
@@ -226,340 +244,318 @@ class _LoginScreenState extends State<LoginScreen>
             end: Alignment.bottomCenter,
           ),
         ),
-        child: Stack(
-          children: [
-            SafeArea(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
 
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 600),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
 
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(height: 1.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // SizedBox(height: 2.h),
 
-                        // ==================================================
-                        // FOODIES LOGO
-                        // ==================================================
-                        animatedItem(
-                          start: 0.00,
-                          end: 0.25,
-                          begin: const Offset(0, -0.25),
+                    // ==================================================
+                    // FOODIES LOGO
+                    // ==================================================
+                    animatedItem(
+                      start: 0.00,
+                      end: 0.25,
+                      begin: const Offset(0, -0.25),
 
-                          child: Center(
-                            child: Image.asset(
-                              'assets/images/foodies_logo.png',
-                              // width: 70.w,
-                              height: 14.h,
-                              fit: BoxFit.contain,
-                            ),
-                          ),
+                      child: Center(
+                        child: Image.asset(
+                          'assets/images/foodies_logo.png',
+                          width: 70.w,
+                          height: 14.h,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 2.h),
+
+                    // ==================================================
+                    // LOGIN CARD
+                    // ==================================================
+                    Material(
+                      elevation: 6,
+                      borderRadius: BorderRadius.circular(20),
+
+                      child: Container(
+                        width: double.infinity,
+
+                        padding: EdgeInsets.symmetric(
+                          vertical: 3.h,
+                          horizontal: 5.w,
                         ),
 
-                        SizedBox(height: 2.h),
-
-                        // ==================================================
-                        // LOGIN CARD
-                        // ==================================================
-                        Material(
-                          elevation: 6,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
+                        ),
 
-                          child: Container(
-                            width: double.infinity,
+                        child: Form(
+                          key: formKey,
 
-                            padding: EdgeInsets.symmetric(
-                              vertical: 4.h,
-                              horizontal: 5.w,
-                            ),
+                          child: Column(
+                            children: [
+                              // ==================================================
+                              // LOGIN TITLE
+                              // ==================================================
+                              animatedItem(
+                                start: 0.15,
+                                end: 0.35,
 
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
+                                child: Text(
+                                  "Log In",
 
-                            child: Form(
-                              key: formKey,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 20.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
 
-                              child: Column(
-                                children: [
-                                  // ==================================================
-                                  // LOGIN TITLE
-                                  // ==================================================
-                                  animatedItem(
-                                    start: 0.15,
-                                    end: 0.35,
+                              SizedBox(height: 2.h),
 
-                                    child: Text(
-                                      "Log In",
+                              // ==================================================
+                              // EMAIL FIELD
+                              // ==================================================
+                              animatedItem(
+                                start: 0.25,
+                                end: 0.45,
+                                begin: const Offset(0.25, 0),
 
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 20.sp,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.black,
-                                      ),
-                                    ),
+                                child: TextFormField(
+                                  controller: emailController,
+
+                                  keyboardType: TextInputType.emailAddress,
+
+                                  textInputAction: TextInputAction.next,
+
+                                  decoration: _inputDecoration(
+                                    hint: "Email",
+                                    icon: Icons.email_outlined,
                                   ),
 
-                                  SizedBox(height: 2.h),
+                                  validator: (v) {
+                                    if (v == null || v.trim().isEmpty) {
+                                      return "Email is required";
+                                    }
 
-                                  // ==================================================
-                                  // EMAIL FIELD
-                                  // ==================================================
-                                  animatedItem(
-                                    start: 0.25,
-                                    end: 0.45,
-                                    begin: const Offset(0.25, 0),
+                                    final email = v.trim();
 
-                                    child: TextFormField(
-                                      controller: emailController,
+                                    final emailRegex = RegExp(
+                                      r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$",
+                                    );
 
-                                      keyboardType: TextInputType.emailAddress,
+                                    if (!emailRegex.hasMatch(email)) {
+                                      return "Enter a valid email";
+                                    }
 
-                                      textInputAction: TextInputAction.next,
+                                    return null;
+                                  },
+                                ),
+                              ),
 
-                                      decoration: _inputDecoration(
-                                        hint: "Email",
-                                        icon: Icons.email_outlined,
-                                      ),
+                              SizedBox(height: 2.h),
 
-                                      validator: (v) {
-                                        if (v == null || v.trim().isEmpty) {
-                                          return "Email is required";
-                                        }
+                              // ==================================================
+                              // PASSWORD FIELD
+                              // ==================================================
+                              animatedItem(
+                                start: 0.35,
+                                end: 0.55,
+                                begin: const Offset(-0.25, 0),
 
-                                        final email = v.trim();
+                                child: TextFormField(
+                                  controller: passwordController,
 
-                                        final emailRegex = RegExp(
-                                          r"^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$",
-                                        );
+                                  obscureText: obscureText,
 
-                                        if (!emailRegex.hasMatch(email)) {
-                                          return "Enter a valid email";
-                                        }
+                                  textInputAction: TextInputAction.done,
 
-                                        return null;
+                                  decoration: _inputDecoration(
+                                    hint: "Password",
+                                    icon: Icons.lock_outline,
+
+                                    suffix: InkWell(
+                                      onTap: () {
+                                        setState(() {
+                                          obscureText = !obscureText;
+                                        });
                                       },
-                                    ),
-                                  ),
 
-                                  SizedBox(height: 2.h),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(0.8.w),
 
-                                  // ==================================================
-                                  // PASSWORD FIELD
-                                  // ==================================================
-                                  animatedItem(
-                                    start: 0.35,
-                                    end: 0.55,
-                                    begin: const Offset(-0.25, 0),
-
-                                    child: TextFormField(
-                                      controller: passwordController,
-
-                                      obscureText: obscureText,
-
-                                      textInputAction: TextInputAction.done,
-
-                                      decoration: _inputDecoration(
-                                        hint: "Password",
-                                        icon: Icons.lock_outline,
-
-                                        suffix: InkWell(
-                                          onTap: () {
-                                            setState(() {
-                                              obscureText = !obscureText;
-                                            });
-                                          },
-
-                                          child: Padding(
-                                            padding: EdgeInsets.all(0.8.w),
-
-                                            child: Icon(
-                                              obscureText
-                                                  ? Icons.visibility_off
-                                                  : Icons.visibility,
-                                            ),
-                                          ),
+                                        child: Icon(
+                                          obscureText
+                                              ? Icons.visibility_off
+                                              : Icons.visibility,
                                         ),
                                       ),
-
-                                      validator: (v) {
-                                        if (v == null || v.trim().isEmpty) {
-                                          return "Password is required";
-                                        }
-
-                                        if (v.trim().length < 6) {
-                                          return "Password must be at least 6 characters";
-                                        }
-
-                                        return null;
-                                      },
-
-                                      onFieldSubmitted: (_) {
-                                        loginData();
-                                      },
                                     ),
                                   ),
 
-                                  SizedBox(height: 3.h),
+                                  validator: (v) {
+                                    if (v == null || v.trim().isEmpty) {
+                                      return "Password is required";
+                                    }
 
-                                  // ==================================================
-                                  // LOGIN BUTTON
-                                  // ==================================================
-                                  animatedItem(
-                                    start: 0.50,
-                                    end: 0.70,
+                                    if (v.trim().length < 6) {
+                                      return "Password must be at least 6 characters";
+                                    }
 
-                                    child: Container(
-                                      width: double.infinity,
-                                      height: 7.h,
-                                      decoration: BoxDecoration(
+                                    return null;
+                                  },
+
+                                  onFieldSubmitted: (_) {
+                                    loginData();
+                                  },
+                                ),
+                              ),
+
+                              SizedBox(height: 3.h),
+
+                              // ==================================================
+                              // LOGIN BUTTON
+                              // ==================================================
+                              animatedItem(
+                                start: 0.50,
+                                end: 0.70,
+
+                                child: Container(
+                                  width: double.infinity,
+                                  height: 7.h,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        // Colors.amber.shade50,
+                                        Colors.amber.shade200,
+                                        Colors.amber.shade400,
+                                      ],
+                                      begin: Alignment.bottomLeft,
+                                      end: Alignment.topRight,
+                                    ),
+                                  ),
+
+                                  child: ElevatedButton(
+                                    onPressed: isLoad ? null : loginData,
+
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.transparent,
+                                      disabledBackgroundColor:
+                                          Colors.transparent,
+                                      shadowColor: Colors.transparent,
+                                      elevation: 0,
+                                      shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(14),
-                                        gradient: LinearGradient(
-                                          colors: [
-                                            // Colors.amber.shade50,
-                                            Colors.amber.shade200,
-                                            Colors.amber.shade400,
-                                          ],
-                                          begin: Alignment.bottomLeft,
-                                          end: Alignment.topRight,
-                                        ),
-                                      ),
-
-                                      child: ElevatedButton(
-                                        onPressed: isLoad ? null : loginData,
-
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.transparent,
-                                          disabledBackgroundColor:
-                                              Colors.transparent,
-                                          shadowColor: Colors.transparent,
-                                          elevation: 0,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              14,
-                                            ),
-                                          ),
-                                        ),
-
-                                        child: isLoad
-                                            ? spinkit
-                                            : Text(
-                                                "Log in",
-
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 18.sp,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.black87,
-                                                ),
-                                              ),
                                       ),
                                     ),
-                                  ),
 
-                                  SizedBox(height: 2.h),
-
-                                  // ==================================================
-                                  // SIGN UP
-                                  // ==================================================
-                                  animatedItem(
-                                    start: 0.65,
-                                    end: 0.85,
-
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-
-                                      children: [
-                                        Text(
-                                          "Don't have an account? ",
-
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 15.sp,
-                                            color: Colors.black87,
-                                          ),
-                                        ),
-
-                                        GestureDetector(
-                                          onTap: () {
-                                            Navigator.push(
-                                              context,
-
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    const SignupScreen(),
-                                              ),
-                                            );
-                                          },
-
-                                          child: Text(
-                                            "Sign up",
+                                    child: isLoad
+                                        ? spinkit
+                                        : Text(
+                                            "Log in",
 
                                             style: GoogleFonts.poppins(
-                                              fontSize: 15.sp,
+                                              fontSize: 18.sp,
                                               fontWeight: FontWeight.bold,
-                                              decoration:
-                                                  TextDecoration.underline,
-                                              color: Colors.black,
+                                              color: Colors.black87,
                                             ),
                                           ),
-                                        ),
-                                      ],
-                                    ),
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
+
+                              SizedBox(height: 2.h),
+
+                              // ==================================================
+                              // SIGN UP
+                              // ==================================================
+                              animatedItem(
+                                start: 0.65,
+                                end: 0.85,
+
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+
+                                  children: [
+                                    Text(
+                                      "Don't have an account? ",
+
+                                      style: GoogleFonts.poppins(
+                                        fontSize: 16.sp,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+
+                                    GestureDetector(
+                                      onTap: () {
+                                        Navigator.push(
+                                          context,
+
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const SignupScreen(),
+                                          ),
+                                        );
+                                      },
+
+                                      child: Text(
+                                        "Sign up",
+
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 16.sp,
+                                          fontWeight: FontWeight.bold,
+                                          decoration: TextDecoration.underline,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-
-                        SizedBox(height: 2.h),
-
-                        // ==================================================
-                        // FOOD IMAGE
-                        // ==================================================
-                        animatedItem(
-                          start: 0.75,
-                          end: 1.00,
-                          begin: const Offset(0, 0.25),
-
-                          child: SizedBox(
-                            width: double.infinity,
-                            height: 35.h,
-
-                            child: Image.asset(
-                              'assets/images/login.png',
-                              fit: BoxFit.cover,
-                              alignment: Alignment.bottomCenter,
-                            ),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+
+                    SizedBox(height: 1.h),
+
+                    // ==================================================
+                    // FOOD IMAGE
+                    // ==================================================
+                    animatedItem(
+                      start: 0.75,
+                      end: 1.00,
+                      begin: const Offset(0, 0.25),
+
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 35.h,
+
+                        child: Image.asset(
+                          'assets/images/login.png',
+                          fit: BoxFit.cover,
+                          alignment: Alignment.bottomCenter,
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(height: 1.h),
+                  ],
                 ),
               ),
             ),
-            // Back arrow without AppBar
-            Positioned(
-              top: MediaQuery.of(context).padding.top + 4,
-              left: 4,
-              child: IconButton(
-                icon: const Icon(Icons.arrow_back, color: Colors.black),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const WelcomeScreen(),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

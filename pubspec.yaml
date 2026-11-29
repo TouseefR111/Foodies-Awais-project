@@ -107,6 +107,6 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: false
-  image_path: "assets/images/foodies_logo.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/foodies_logo.png"
+  image_path: "assets/images/logo.png"
+  adaptive_icon_background: "#FFC107"
+  adaptive_icon_foreground: "assets/images/logo.png"

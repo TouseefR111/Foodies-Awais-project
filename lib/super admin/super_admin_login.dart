@@ -380,7 +380,7 @@ class _SuperAdminLoginState extends State<SuperAdminLogin>
                   child: Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: 6.w,
-                      vertical: 3.h,
+                      // vertical: 3.h,
                     ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -394,7 +394,7 @@ class _SuperAdminLoginState extends State<SuperAdminLogin>
                           child: Image.asset(
                             'assets/images/foodies_logo.png',
                             height: 14.h,
-                            // width: 70.w,
+                            width: 70.w,
                             fit: BoxFit.contain,
                             errorBuilder: (context, error, stackTrace) {
                               return Text(
@@ -409,7 +409,7 @@ class _SuperAdminLoginState extends State<SuperAdminLogin>
                           ),
                         ),
 
-                        SizedBox(height: 1.h),
+                        SizedBox(height: 2.h),
 
                         // ==================================================
                         // SUPER ADMIN TITLE
@@ -420,7 +420,7 @@ class _SuperAdminLoginState extends State<SuperAdminLogin>
                           child: Text(
                             "Super Admin",
                             style: GoogleFonts.poppins(
-                              fontSize: 20.sp,
+                              fontSize: 22.sp,
                               fontWeight: FontWeight.w700,
                               color: Colors.black,
                             ),
@@ -442,7 +442,7 @@ class _SuperAdminLoginState extends State<SuperAdminLogin>
                           ),
                         ),
 
-                        SizedBox(height: 2.h),
+                        SizedBox(height: 3.h),
 
                         // ==================================================
                         // LOGIN CARD
@@ -637,45 +637,45 @@ class _SuperAdminLoginState extends State<SuperAdminLogin>
                             ),
                           ),
                         ),
+                        SizedBox(height: 1.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
 
-                        // SizedBox(height: 1.h),
-                        // Row(
-                        //   mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              "Not an admin? ",
 
-                        //   children: [
-                        //     Text(
-                        //       "Not an admin? ",
+                              style: GoogleFonts.poppins(
+                                fontSize: 14.sp,
+                                color: Colors.black87,
+                              ),
+                            ),
 
-                        //       style: GoogleFonts.poppins(
-                        //         fontSize: 14.sp,
-                        //         color: Colors.black87,
-                        //       ),
-                        //     ),
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
 
-                        //     GestureDetector(
-                        //       onTap: () {
-                        //         Navigator.push(
-                        //           context,
+                                  MaterialPageRoute(
+                                    builder: (context) => const WelcomeScreen(),
+                                  ),
+                                );
+                              },
 
-                        //           MaterialPageRoute(
-                        //             builder: (context) => const WelcomeScreen(),
-                        //           ),
-                        //         );
-                        //       },
+                              child: Text(
+                                "Go back to Navigation Screen",
 
-                        //       child: Text(
-                        //         "Go back to Navigation Screen",
+                                style: GoogleFonts.poppins(
+                                  fontSize: 14.sp,
+                                  fontWeight: FontWeight.bold,
+                                  decoration: TextDecoration.underline,
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
 
-                        //         style: GoogleFonts.poppins(
-                        //           fontSize: 14.sp,
-                        //           fontWeight: FontWeight.bold,
-                        //           decoration: TextDecoration.underline,
-                        //           color: Colors.black,
-                        //         ),
-                        //       ),
-                        //     ),
-                        //   ],
-                        // ),
                         SizedBox(height: 1.h),
 
                         // ==================================================
@@ -712,30 +712,6 @@ class _SuperAdminLoginState extends State<SuperAdminLogin>
                         // ),
                       ],
                     ),
-                  ),
-                ),
-              ),
-
-              // BACK ARROW — KEEP ON TOP
-              Positioned(
-                top: 0,
-                left: 0,
-                child: Material(
-                  color: Colors.transparent,
-                  child: IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back,
-                      color: Colors.black,
-                      size: 28,
-                    ),
-                    onPressed: () {
-                      Navigator.of(context).pushAndRemoveUntil(
-                        MaterialPageRoute(
-                          builder: (_) => const WelcomeScreen(),
-                        ),
-                        (route) => false,
-                      );
-                    },
                   ),
                 ),
               ),
